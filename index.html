@@ -10,7 +10,6 @@
     <style>
         body { 
             font-family: 'Poppins', sans-serif; 
-            /* BACKGROUND: User Provided Image */
             background: linear-gradient(to right, rgba(0,0,0,0.9), rgba(0,0,0,0.6), rgba(0,0,0,0.85)), url('https://i.ibb.co/JNGhGnK/img.jpg');
             background-size: cover;
             background-position: center center;
@@ -26,7 +25,6 @@
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 1); 
         }
         
-        /* Animations */
         @keyframes scan-pulse { 0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.6); } 70% { box-shadow: 0 0 0 15px rgba(245, 158, 11, 0); } 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); } }
         .qr-pulse { animation: scan-pulse 2s infinite; }
 
@@ -40,16 +38,9 @@
         .amt-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; transition: 0.3s; }
         .amt-btn:hover { border-color: #f59e0b; color: #f59e0b; }
 
-        /* Admin & Overlay Styles */
         .overlay-fixed { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 100; display: none; align-items: center; justify-content: center; backdrop-filter: blur(10px); opacity: 0; transition: opacity 0.3s ease; }
-        .overlay-fixed.open { opacity: 1; } /* Ensure transition works */
+        .overlay-fixed.open { opacity: 1; } 
         
-        .admin-box { width: 90%; max-width: 500px; background: #111; border: 1px solid #333; padding: 25px; border-radius: 20px; }
-        .admin-input { width: 100%; background: #222; border: 1px solid #444; color: white; padding: 10px; rounded: 8px; margin-bottom: 15px; outline: none; }
-        .history-list { max-height: 200px; overflow-y: auto; margin-top: 10px; border-top: 1px solid #333; }
-        .history-item { display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #222; font-size: 12px; }
-
-        /* Info Popup Styles */
         .info-modal-content { 
             background: #151515; border: 1px solid rgba(255,255,255,0.1); 
             border-radius: 24px; padding: 0; overflow: hidden; width: 90%; max-width: 400px;
@@ -57,7 +48,6 @@
         }
         .overlay-fixed.open .info-modal-content { transform: scale(1); }
 
-        /* NEW CUSTOM ALERT DIALOG STYLES */
         .dialog-content {
             background: #151515;
             border: 1px solid rgba(245, 158, 11, 0.3);
@@ -91,7 +81,7 @@
     <nav class="fixed w-full z-40 top-0 p-4">
         <div class="max-w-7xl mx-auto flex justify-between items-center px-4 py-3 bg-black/80 backdrop-blur-xl rounded-full border border-white/10 shadow-2xl">
             <div class="flex flex-col">
-                <div class="flex items-center gap-2 cursor-pointer select-none" onclick="window.triggerAdmin()">
+                <div class="flex items-center gap-2 select-none">
                     <i data-lucide="hand-heart" class="text-amber-500 w-6 h-6"></i>
                     <span class="font-bold text-lg tracking-tight text-white">संकल्प<span class="text-amber-500">सेवा</span></span>
                 </div>
@@ -139,7 +129,7 @@
                     </div>
                     <div class="flex justify-center mb-6">
                         <div class="bg-white p-3 rounded-2xl qr-pulse relative shadow-2xl">
-                            <img src="https://i.ibb.co/ynVKwf18/img.png" alt="QR Code" class="w-40 h-40 object-contain mix-blend-multiply">
+                            <img id="qrImageDisplay" src="https://i.ibb.co/ynVKwf18/img.png" alt="QR Code" class="w-40 h-40 object-contain mix-blend-multiply">
                         </div>
                     </div>
                     <div class="space-y-4">
@@ -241,35 +231,6 @@
         </div>
     </div>
 
-    <div id="adminPanel" class="overlay-fixed">
-        <div class="admin-box">
-            <div class="flex justify-between items-center mb-6">
-                <h2 class="text-xl font-bold text-amber-500 uppercase">OFFICE</h2>
-                <button onclick="window.closeAdmin()" class="text-gray-500 hover:text-white"><i data-lucide="x"></i></button>
-            </div>
-            <div id="adminLogin">
-                <input type="password" id="adminPass" class="admin-input" placeholder="Enter Password">
-                <button onclick="window.loginAdmin()" class="w-full bg-white text-black py-2 rounded font-bold uppercase hover:bg-gray-200">Unlock</button>
-            </div>
-            <div id="adminDashboard" style="display: none;">
-                <div class="flex justify-between items-center bg-white/5 p-3 rounded mb-4">
-                    <div>
-                        <p class="text-[10px] text-gray-400 uppercase">Total Visitors</p>
-                        <h3 id="viewCount" class="text-2xl font-bold text-white">Loading...</h3>
-                    </div>
-                    <button onclick="window.resetVisits()" class="text-[10px] bg-red-500/20 text-red-500 px-2 py-1 rounded border border-red-500/30">Reset</button>
-                </div>
-                <div class="mb-4">
-                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Payment Link (UPI)</label>
-                    <input type="text" id="upiInput" class="admin-input text-xs" placeholder="upi://pay?pa=...">
-                    <button onclick="window.saveUPI()" class="w-full bg-amber-600 text-white py-2 rounded font-bold text-xs uppercase hover:bg-amber-500">Update Link</button>
-                </div>
-                <h3 class="text-xs font-bold text-white uppercase mb-2 border-b border-white/10 pb-1">Recent Attempts (Realtime)</h3>
-                <div id="historyList" class="history-list"></div>
-            </div>
-        </div>
-    </div>
-
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getDatabase, ref, onValue, set, push, update, increment } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
@@ -284,16 +245,12 @@
             appId: "1:483366364300:web:2448b37333330d29d047a9"
         };
 
-        // Initialize Firebase
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
 
-        // --- GLOBAL STATE ---
         let currentUPI = "upi://pay?cu=INR&mc=8241&mode=19&pa=shantanudashara658775.rzp@rxairtel&tn=PaymentToShantanuDasharathJagdale&tr=RQwC0PGt9fWQD1qrv2";
 
-        // --- INIT LOGIC (Visits & Config) ---
-        // Increment Visit Count on Load
-        const visitsRef = ref(db, 'siteData/visits');
+        // Visit Count Increment
         update(ref(db, 'siteData'), { visits: increment(1) });
 
         // Listen for UPI Link changes
@@ -302,9 +259,15 @@
             if (data) currentUPI = data;
         });
 
-        // --- CUSTOM ALERT & CONFIRM LOGIC ---
-        let confirmCallback = null;
+        // --- NEW: Listen for QR Image URL changes from Admin Panel ---
+        onValue(ref(db, 'siteData/qrImageUrl'), (snapshot) => {
+            const imgUrl = snapshot.val();
+            if (imgUrl) {
+                document.getElementById('qrImageDisplay').src = imgUrl;
+            }
+        });
 
+        // Custom Dialog Logic
         window.closeDialog = function() {
             const overlay = document.getElementById('customDialog');
             overlay.classList.remove('open');
@@ -326,33 +289,6 @@
             setTimeout(() => overlay.classList.add('open'), 10);
         };
 
-        window.showCustomConfirm = function(msg, onYes) {
-            const overlay = document.getElementById('customDialog');
-            const iconDiv = document.getElementById('dialogIcon');
-            const msgP = document.getElementById('dialogMessage');
-            const actions = document.getElementById('dialogActions');
-
-            confirmCallback = onYes;
-
-            iconDiv.innerHTML = '<i data-lucide="help-circle" class="w-6 h-6"></i>';
-            msgP.innerText = msg;
-            actions.innerHTML = `
-                <button onclick="window.closeDialog()" class="dialog-btn btn-secondary">नहीं (No)</button>
-                <button onclick="window.confirmAction()" class="dialog-btn btn-primary">हाँ (Yes)</button>
-            `;
-
-            overlay.style.display = 'flex';
-            lucide.createIcons();
-            setTimeout(() => overlay.classList.add('open'), 10);
-        };
-
-        window.confirmAction = function() {
-            if (confirmCallback) confirmCallback();
-            window.closeDialog();
-        };
-
-        // --- WINDOW FUNCTIONS (Expose to HTML) ---
-        
         window.setAmount = function(amt, btnElement) {
             const input = document.getElementById('donorAmount');
             input.value = amt;
@@ -375,7 +311,6 @@
                 return;
             }
 
-            // Save Attempt to Firebase
             push(ref(db, 'donations'), {
                 name: name,
                 amount: amt,
@@ -396,26 +331,10 @@
             }, 1000);
         };
 
-        // --- INFO MODAL LOGIC ---
         const modalData = {
-            hunger: {
-                img: "https://i.ibb.co/4nP3fS42/img.png",
-                title: "भूख की सच्चाई",
-                desc: "भारत में हर रोज लाखों बच्चे खाली पेट सोते हैं। कूड़े के ढेर से खाना चुनना इनकी मजबूरी है। कुपोषण के कारण कई बच्चे 5 साल की उम्र भी नहीं देख पाते।",
-                call: "आपका ₹20 का दान एक बच्चे को भरपेट गर्म खाना (दाल-चावल) खिला सकता है। क्या आप एक थाली का जिम्मा लेंगे?"
-            },
-            education: {
-                img: "https://i.ibb.co/BmZXnBR/img.png",
-                title: "सड़क पर शिक्षा",
-                desc: "इनके पास स्कूल जाने के लिए न जूते हैं, न फीस। ये बच्चे ट्रैफिक सिग्नल की रोशनी में पढ़ने की कोशिश करते हैं। इन्हें कलम चाहिए, मजदूरी नहीं।",
-                call: "₹50 में हम इन्हें कॉपी, पेंसिल और एक बेसिक स्लेट दे सकते हैं। इन्हें अनपढ़ मत रहने दीजिए।"
-            },
-            struggle: {
-                img: "https://i.ibb.co/TBcS4nq4/img.png",
-                title: "सर्दी और बेबसी",
-                desc: "फुटपाथ पर बिना छत और बिना बिस्तर के सोना कितना मुश्किल है, सोचिए। कड़ाके की ठंड में एक पुरानी बोरी ही इनका सहारा होती है।",
-                call: "आपकी छोटी सी मदद से हम इन्हें पुराने कपड़े या कंबल बाँट सकते हैं। थोड़ी गर्माहट आप भी दे सकते हैं।"
-            }
+            hunger: { img: "https://i.ibb.co/4nP3fS42/img.png", title: "भूख की सच्चाई", desc: "भारत में हर रोज लाखों बच्चे खाली पेट सोते हैं। कूड़े के ढेर से खाना चुनना इनकी मजबूरी है।", call: "आपका ₹20 का दान एक बच्चे को भरपेट गर्म खाना खिला सकता है।" },
+            education: { img: "https://i.ibb.co/BmZXnBR/img.png", title: "सड़क पर शिक्षा", desc: "इनके पास स्कूल जाने के लिए न जूते हैं, न फीस। ये बच्चे ट्रैफिक सिग्नल की रोशनी में पढ़ने की कोशिश करते हैं।", call: "₹50 में हम इन्हें कॉपी और पेंसिल दे सकते हैं।" },
+            struggle: { img: "https://i.ibb.co/TBcS4nq4/img.png", title: "सर्दी और बेबसी", desc: "फुटपाथ पर बिना छत और बिना बिस्तर के सोना कितना मुश्किल है। कड़ाके की ठंड में एक पुरानी बोरी ही सहारा होती है।", call: "आपकी मदद से हम इन्हें कंबल बाँट सकते हैं।" }
         };
 
         window.openInfoModal = function(type) {
@@ -424,7 +343,6 @@
             document.getElementById('infoTitle').innerText = data.title;
             document.getElementById('infoDesc').innerText = data.desc;
             document.getElementById('infoCall').innerText = data.call;
-            
             const overlay = document.getElementById('infoModal');
             overlay.style.display = 'flex';
             setTimeout(() => overlay.classList.add('open'), 10);
@@ -441,87 +359,9 @@
             document.getElementById('donate-section').scrollIntoView({ behavior: 'smooth' });
         };
 
-        // --- ADMIN PANEL LOGIC ---
-        let logoClicks = 0;
-        window.triggerAdmin = function() {
-            logoClicks++;
-            if(logoClicks === 5) {
-                document.getElementById('adminPanel').style.display = 'flex';
-                setTimeout(() => document.getElementById('adminPanel').classList.add('open'), 10);
-                logoClicks = 0;
-            }
-            setTimeout(() => logoClicks = 0, 2000);
-        };
-
-        window.closeAdmin = function() {
-            document.getElementById('adminPanel').classList.remove('open');
-            setTimeout(() => {
-                document.getElementById('adminPanel').style.display = 'none';
-                document.getElementById('adminLogin').style.display = 'block';
-                document.getElementById('adminDashboard').style.display = 'none';
-                document.getElementById('adminPass').value = '';
-            }, 300);
-        };
-
-        window.loginAdmin = function() {
-            const pass = document.getElementById('adminPass').value;
-            if(pass === "NCX@777") {
-                document.getElementById('adminLogin').style.display = 'none';
-                document.getElementById('adminDashboard').style.display = 'block';
-                loadAdminData();
-            } else {
-                window.showCustomAlert("गलत पासवर्ड! (Wrong Password)", false);
-            }
-        };
-
-        function loadAdminData() {
-            onValue(ref(db, 'siteData/visits'), (snap) => {
-                document.getElementById('viewCount').innerText = snap.val() || 0;
-            });
-            
-            document.getElementById('upiInput').value = currentUPI;
-
-            onValue(ref(db, 'donations'), (snap) => {
-                const list = document.getElementById('historyList');
-                list.innerHTML = "";
-                const data = snap.val();
-                if(data) {
-                    const arr = Object.values(data).reverse().slice(0, 50); 
-                    arr.forEach(h => {
-                        list.innerHTML += `
-                            <div class="history-item">
-                                <span class="text-white font-bold">${h.name}</span>
-                                <span class="text-amber-500">₹${h.amount}</span>
-                                <span class="text-gray-500 text-[10px]">${h.time}</span>
-                            </div>
-                        `;
-                    });
-                } else {
-                    list.innerHTML = "<p class='text-gray-500 text-xs p-2'>No data yet.</p>";
-                }
-            });
-        }
-
-        window.resetVisits = function() {
-            window.showCustomConfirm("क्या आप वाकई विजिटर काउंट रिसेट करना चाहते हैं?", () => {
-                set(ref(db, 'siteData/visits'), 0);
-            });
-        };
-
-        window.saveUPI = function() {
-            const newLink = document.getElementById('upiInput').value;
-            if(newLink) {
-                set(ref(db, 'siteData/upiLink'), newLink);
-                window.showCustomAlert("UPI लिंक डेटाबेस में अपडेट हो गया!", true);
-            }
-        };
-
-        // Initialize Icons
         lucide.createIcons();
 
-        // --- TOASTS ---
         const donors = [{ n: "एक शुभचिंतक", c: "पुणे", a: "₹1" }, { n: "रिया स.", c: "मुंबई", a: "₹10" }, { n: "अमित", c: "दिल्ली", a: "₹5" }, { n: "विक्रम", c: "इंदौर", a: "₹1" }, { n: "राहुल", c: "ठाणे", a: "₹21" }, { n: "सुरेश", c: "चेन्नई", a: "₹1" }, { n: "अंजलि", c: "जयपुर", a: "₹11" }];
-
         function showToast() {
             const container = document.getElementById('toastContainer');
             const data = donors[Math.floor(Math.random() * donors.length)];
