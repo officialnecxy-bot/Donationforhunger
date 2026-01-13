@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>संकल्प सेवा | गरीब बच्चों की मदद करें</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            /* BACKGROUND: User Provided Image */
+            background: linear-gradient(to right, rgba(0,0,0,0.9), rgba(0,0,0,0.6), rgba(0,0,0,0.85)), url('https://i.ibb.co/JNGhGnK/img.jpg');
+            background-size: cover;
+            background-position: center center;
+            background-attachment: fixed;
+            color: #f3f4f6; 
+            overflow-x: hidden; 
+        }
+        
+        .glass { 
+            background: rgba(15, 15, 15, 0.9); 
+            backdrop-filter: blur(20px); 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 1); 
+        }
+        
+        /* Animations */
+        @keyframes scan-pulse { 0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.6); } 70% { box-shadow: 0 0 0 15px rgba(245, 158, 11, 0); } 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); } }
+        .qr-pulse { animation: scan-pulse 2s infinite; }
+
+        .toast-container { position: fixed; bottom: 20px; left: 20px; z-index: 50; pointer-events: none; }
+        .toast { pointer-events: auto; background: rgba(5, 5, 5, 0.95); border-left: 4px solid #f59e0b; padding: 12px 16px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.9); display: flex; align-items: center; gap: 12px; width: auto; max-width: 300px; opacity: 0; transform: translateY(20px); transition: all 0.5s ease; }
+        .toast.active { opacity: 1; transform: translateY(0); }
+
+        .text-gradient { background: linear-gradient(to right, #fbbf24, #d97706); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+        .amt-btn.selected { border-color: #f59e0b; background: #f59e0b; color: black; }
+        .amt-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; transition: 0.3s; }
+        .amt-btn:hover { border-color: #f59e0b; color: #f59e0b; }
+
+        /* Admin & Overlay Styles */
+        .overlay-fixed { position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 100; display: none; align-items: center; justify-content: center; backdrop-filter: blur(10px); opacity: 0; transition: opacity 0.3s ease; }
+        .overlay-fixed.open { opacity: 1; } /* Ensure transition works */
+        
+        .admin-box { width: 90%; max-width: 500px; background: #111; border: 1px solid #333; padding: 25px; border-radius: 20px; }
+        .admin-input { width: 100%; background: #222; border: 1px solid #444; color: white; padding: 10px; rounded: 8px; margin-bottom: 15px; outline: none; }
+        .history-list { max-height: 200px; overflow-y: auto; margin-top: 10px; border-top: 1px solid #333; }
+        .history-item { display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #222; font-size: 12px; }
+
+        /* Info Popup Styles */
+        .info-modal-content { 
+            background: #151515; border: 1px solid rgba(255,255,255,0.1); 
+            border-radius: 24px; padding: 0; overflow: hidden; width: 90%; max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0,0,0,1); transform: scale(0.9); transition: 0.3s;
+        }
+        .overlay-fixed.open .info-modal-content { transform: scale(1); }
+
+        /* NEW CUSTOM ALERT DIALOG STYLES */
+        .dialog-content {
+            background: #151515;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: 20px;
+            padding: 24px;
+            width: 90%;
+            max-width: 340px;
+            text-align: center;
+            transform: scale(0.9);
+            transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.9);
+        }
+        .overlay-fixed.open .dialog-content { transform: scale(1); }
+        .dialog-btn {
+            padding: 10px 24px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            text-transform: uppercase;
+        }
+        .btn-primary { background: #f59e0b; color: black; border: none; }
+        .btn-primary:hover { background: #d97706; }
+        .btn-secondary { background: transparent; color: #9ca3af; border: 1px solid #374151; }
+        .btn-secondary:hover { border-color: #f59e0b; color: white; }
+    </style>
+</head>
+<body class="selection:bg-amber-500/30 selection:text-amber-500">
+
+    <nav class="fixed w-full z-40 top-0 p-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center px-4 py-3 bg-black/80 backdrop-blur-xl rounded-full border border-white/10 shadow-2xl">
+            <div class="flex flex-col">
+                <div class="flex items-center gap-2 cursor-pointer select-none" onclick="window.triggerAdmin()">
+                    <i data-lucide="hand-heart" class="text-amber-500 w-6 h-6"></i>
+                    <span class="font-bold text-lg tracking-tight text-white">संकल्प<span class="text-amber-500">सेवा</span></span>
+                </div>
+                <span class="text-[9px] text-gray-400 ml-8 -mt-1 tracking-wide font-medium">एक छोटा कदम, एक बड़ा बदलाव.</span>
+            </div>
+            <button onclick="window.setAmount(1)" class="bg-amber-600 hover:bg-amber-500 text-white px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest transition shadow-lg">
+                ₹1 दान करें
+            </button>
+        </div>
+    </nav>
+
+    <header class="relative pt-32 pb-20 px-6 min-h-screen flex items-center">
+        <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center w-full">
+            <div class="space-y-8 text-center lg:text-left">
+                <div class="inline-flex items-center gap-2 bg-amber-900/20 border border-amber-500/30 rounded-full px-4 py-1">
+                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                    <p class="text-[10px] font-bold text-amber-500 uppercase tracking-widest">बेघर बच्चों की मदद करें</p>
+                </div>
+                <h1 class="text-4xl md:text-6xl font-black leading-[1.2] tracking-tight text-white shadow-black drop-shadow-2xl">
+                    इनका बचपन<br><span class="text-gradient">सड़कों पर है।</span>
+                </h1>
+                <p class="text-amber-500 font-bold text-sm tracking-widest uppercase mb-2">एक छोटा कदम, एक बड़ा बदलाव.</p>
+                <p class="text-gray-300 text-lg leading-relaxed max-w-xl mx-auto lg:mx-0 font-light drop-shadow-md">
+                    ये कोई खेल का मैदान नहीं, ये इनकी सच्चाई है।
+                    <br><strong>शर्म मत कीजिए।</strong> आपका <strong>₹1</strong> भी किसी भूखे बच्चे को बिस्कुट दिला सकता है।
+                    <br><span class="text-white text-sm mt-2 block font-medium">"दान छोटा नहीं होता, दिल बड़ा होना चाहिए।"</span>
+                </p>
+                <div class="flex flex-wrap gap-4 justify-center lg:justify-start pt-4 opacity-90">
+                    <div class="glass px-5 py-3 rounded-xl text-center border-l-2 border-amber-500">
+                        <p class="text-xl font-bold text-white">₹1</p>
+                        <p class="text-[10px] font-bold text-gray-400">न्यूनतम राशि</p>
+                    </div>
+                    <div class="glass px-5 py-3 rounded-xl text-center border-l-2 border-amber-500">
+                        <p class="text-xl font-bold text-white">100%</p>
+                        <p class="text-[10px] font-bold text-gray-400">पारदर्शी सेवा</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="donate-section" class="relative w-full max-w-md mx-auto">
+                <div class="glass p-8 rounded-[2rem] relative overflow-hidden">
+                    <div class="text-center mb-6">
+                        <h2 class="text-2xl font-bold text-white">दिल से दान करें</h2>
+                        <p class="text-[10px] text-gray-400 mt-1 uppercase tracking-widest">सुरक्षित UPI पेमेंट</p>
+                    </div>
+                    <div class="flex justify-center mb-6">
+                        <div class="bg-white p-3 rounded-2xl qr-pulse relative shadow-2xl">
+                            <img src="https://i.ibb.co/ynVKwf18/img.png" alt="QR Code" class="w-40 h-40 object-contain mix-blend-multiply">
+                        </div>
+                    </div>
+                    <div class="space-y-4">
+                        <input type="text" id="donorName" class="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-white focus:border-amber-500 outline-none transition font-medium text-sm" placeholder="आपका शुभ नाम">
+                        <div class="relative">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-amber-500 font-bold">₹</span>
+                            <input type="number" id="donorAmount" value="11" min="1" class="w-full bg-black/40 border border-white/10 rounded-xl p-3 pl-8 text-white focus:border-amber-500 outline-none transition text-xl font-bold" placeholder="राशि">
+                        </div>
+                        <div class="grid grid-cols-4 gap-2">
+                            <button onclick="window.setAmount(1, this)" class="amt-btn py-3 rounded-lg text-xs font-bold">₹1</button>
+                            <button onclick="window.setAmount(11, this)" class="amt-btn py-3 rounded-lg text-xs font-bold selected">₹11</button>
+                            <button onclick="window.setAmount(21, this)" class="amt-btn py-3 rounded-lg text-xs font-bold">₹21</button>
+                            <button onclick="window.setAmount(51, this)" class="amt-btn py-3 rounded-lg text-xs font-bold">₹51</button>
+                        </div>
+                    </div>
+                    <button onclick="window.processDonation()" class="w-full mt-6 bg-white hover:bg-gray-200 text-black py-4 rounded-xl font-bold uppercase tracking-widest text-sm shadow-xl flex items-center justify-center gap-2 transition-transform active:scale-95">
+                        UPI द्वारा दान करें <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                    <p class="mt-4 text-[10px] text-center text-gray-400 font-medium leading-relaxed">
+                        आपकी सहायता सीधे जरूरतमंद बच्चों के भोजन और शिक्षा में जाएगी।
+                    </p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section class="py-20 px-6 border-t border-white/5 bg-black/90">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-2xl md:text-3xl font-bold text-center mb-12 tracking-tight text-white">सच्चाई देखिए (Reality)</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div onclick="window.openInfoModal('hunger')" class="glass p-4 rounded-3xl group cursor-pointer hover:bg-white/5 transition duration-300">
+                    <div class="h-56 rounded-2xl overflow-hidden mb-5 relative shadow-lg">
+                        <img src="https://i.ibb.co/4nP3fS42/img.png" class="w-full h-full object-cover transition duration-700 group-hover:scale-110">
+                        <div class="absolute bottom-3 left-3 bg-black/90 px-3 py-1 rounded-full border border-white/10">
+                            <p class="text-amber-500 text-[10px] font-bold uppercase tracking-widest">अन्नदान</p>
+                        </div>
+                    </div>
+                    <h3 class="text-white font-bold text-lg mb-2">भूख (Hunger)</h3>
+                    <p class="text-xs text-gray-400 leading-relaxed font-medium">भारत के स्लम में बच्चे कूड़े-कचरे से खाना ढूंढते हैं। Click Here...</p>
+                </div>
+                <div onclick="window.openInfoModal('education')" class="glass p-4 rounded-3xl group cursor-pointer hover:bg-white/5 transition duration-300">
+                    <div class="h-56 rounded-2xl overflow-hidden mb-5 relative shadow-lg">
+                        <img src="https://i.ibb.co/BmZXnBR/img.png" class="w-full h-full object-cover transition duration-700 group-hover:scale-110">
+                        <div class="absolute bottom-3 left-3 bg-black/90 px-3 py-1 rounded-full border border-white/10">
+                            <p class="text-blue-400 text-[10px] font-bold uppercase tracking-widest">शिक्षा</p>
+                        </div>
+                    </div>
+                    <h3 class="text-white font-bold text-lg mb-2">पढ़ाई (Education)</h3>
+                    <p class="text-xs text-gray-400 leading-relaxed font-medium">सड़क की रोशनी में पढ़ने वाले बच्चे। इन्हे कॉपी-किताब दीजिए। Click Here...</p>
+                </div>
+                <div onclick="window.openInfoModal('struggle')" class="glass p-4 rounded-3xl group cursor-pointer hover:bg-white/5 transition duration-300">
+                    <div class="h-56 rounded-2xl overflow-hidden mb-5 relative shadow-lg">
+                        <img src="https://i.ibb.co/TBcS4nq4/img.png" class="w-full h-full object-cover transition duration-700 group-hover:scale-110">
+                        <div class="absolute bottom-3 left-3 bg-black/90 px-3 py-1 rounded-full border border-white/10">
+                            <p class="text-red-400 text-[10px] font-bold uppercase tracking-widest">संघर्ष</p>
+                        </div>
+                    </div>
+                    <h3 class="text-white font-bold text-lg mb-2">सर्दी और संघर्ष</h3>
+                    <p class="text-xs text-gray-400 leading-relaxed font-medium">सर्द रातों में बिना कंबल के सोना। इनका बचपन सड़कों पर है। Click Here...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="text-center py-8 border-t border-white/5 bg-black/90">
+        <p class="text-[12px] text-gray-500">© 2026 संकल्प सेवा फाउंडेशन | भारत</p>
+    </footer>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <div id="infoModal" class="overlay-fixed">
+        <div class="info-modal-content">
+            <div class="relative h-48">
+                <img id="infoImg" src="" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-[#151515] to-transparent"></div>
+                <button onclick="window.closeInfoModal()" class="absolute top-4 right-4 bg-black/50 text-white p-2 rounded-full backdrop-blur-md">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <h3 id="infoTitle" class="text-2xl font-bold text-white mb-2"></h3>
+                <p id="infoDesc" class="text-sm text-gray-400 leading-relaxed mb-6"></p>
+                <div class="bg-amber-500/10 border border-amber-500/20 p-4 rounded-xl mb-6">
+                    <p class="text-amber-500 text-xs font-bold uppercase mb-1">आपकी भूमिका</p>
+                    <p id="infoCall" class="text-white text-sm font-medium"></p>
+                </div>
+                <button onclick="window.scrollToDonateFromModal()" class="w-full bg-white text-black py-3 rounded-xl font-bold uppercase text-xs hover:bg-gray-200">
+                    अभी दान करें
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="customDialog" class="overlay-fixed" style="z-index: 200;">
+        <div class="dialog-content">
+            <div id="dialogIcon" class="mx-auto w-12 h-12 rounded-full bg-amber-500/10 flex items-center justify-center mb-4 text-amber-500"></div>
+            <p id="dialogMessage" class="text-white text-sm font-medium mb-6 leading-relaxed"></p>
+            <div id="dialogActions" class="flex gap-3 justify-center"></div>
+        </div>
+    </div>
+
+    <div id="adminPanel" class="overlay-fixed">
+        <div class="admin-box">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold text-amber-500 uppercase">OFFICE</h2>
+                <button onclick="window.closeAdmin()" class="text-gray-500 hover:text-white"><i data-lucide="x"></i></button>
+            </div>
+            <div id="adminLogin">
+                <input type="password" id="adminPass" class="admin-input" placeholder="Enter Password">
+                <button onclick="window.loginAdmin()" class="w-full bg-white text-black py-2 rounded font-bold uppercase hover:bg-gray-200">Unlock</button>
+            </div>
+            <div id="adminDashboard" style="display: none;">
+                <div class="flex justify-between items-center bg-white/5 p-3 rounded mb-4">
+                    <div>
+                        <p class="text-[10px] text-gray-400 uppercase">Total Visitors</p>
+                        <h3 id="viewCount" class="text-2xl font-bold text-white">Loading...</h3>
+                    </div>
+                    <button onclick="window.resetVisits()" class="text-[10px] bg-red-500/20 text-red-500 px-2 py-1 rounded border border-red-500/30">Reset</button>
+                </div>
+                <div class="mb-4">
+                    <label class="text-[10px] text-gray-400 uppercase block mb-1">Payment Link (UPI)</label>
+                    <input type="text" id="upiInput" class="admin-input text-xs" placeholder="upi://pay?pa=...">
+                    <button onclick="window.saveUPI()" class="w-full bg-amber-600 text-white py-2 rounded font-bold text-xs uppercase hover:bg-amber-500">Update Link</button>
+                </div>
+                <h3 class="text-xs font-bold text-white uppercase mb-2 border-b border-white/10 pb-1">Recent Attempts (Realtime)</h3>
+                <div id="historyList" class="history-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, onValue, set, push, update, increment } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // FIREBASE CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyCruG7Omql4BV4pCBxEEfLG-Hbym-t_9aQ",
+            authDomain: "exam-warrior-ncx.firebaseapp.com",
+            projectId: "exam-warrior-ncx",
+            storageBucket: "exam-warrior-ncx.firebasestorage.app",
+            messagingSenderId: "483366364300",
+            appId: "1:483366364300:web:2448b37333330d29d047a9"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        // --- GLOBAL STATE ---
+        let currentUPI = "upi://pay?cu=INR&mc=8241&mode=19&pa=shantanudashara658775.rzp@rxairtel&tn=PaymentToShantanuDasharathJagdale&tr=RQwC0PGt9fWQD1qrv2";
+
+        // --- INIT LOGIC (Visits & Config) ---
+        // Increment Visit Count on Load
+        const visitsRef = ref(db, 'siteData/visits');
+        update(ref(db, 'siteData'), { visits: increment(1) });
+
+        // Listen for UPI Link changes
+        onValue(ref(db, 'siteData/upiLink'), (snapshot) => {
+            const data = snapshot.val();
+            if (data) currentUPI = data;
+        });
+
+        // --- CUSTOM ALERT & CONFIRM LOGIC ---
+        let confirmCallback = null;
+
+        window.closeDialog = function() {
+            const overlay = document.getElementById('customDialog');
+            overlay.classList.remove('open');
+            setTimeout(() => overlay.style.display = 'none', 300);
+        };
+
+        window.showCustomAlert = function(msg, isSuccess = false) {
+            const overlay = document.getElementById('customDialog');
+            const iconDiv = document.getElementById('dialogIcon');
+            const msgP = document.getElementById('dialogMessage');
+            const actions = document.getElementById('dialogActions');
+
+            iconDiv.innerHTML = isSuccess ? '<i data-lucide="check-circle" class="w-6 h-6"></i>' : '<i data-lucide="alert-triangle" class="w-6 h-6"></i>';
+            msgP.innerText = msg;
+            actions.innerHTML = `<button onclick="window.closeDialog()" class="dialog-btn btn-primary">ठीक है (OK)</button>`;
+
+            overlay.style.display = 'flex';
+            lucide.createIcons();
+            setTimeout(() => overlay.classList.add('open'), 10);
+        };
+
+        window.showCustomConfirm = function(msg, onYes) {
+            const overlay = document.getElementById('customDialog');
+            const iconDiv = document.getElementById('dialogIcon');
+            const msgP = document.getElementById('dialogMessage');
+            const actions = document.getElementById('dialogActions');
+
+            confirmCallback = onYes;
+
+            iconDiv.innerHTML = '<i data-lucide="help-circle" class="w-6 h-6"></i>';
+            msgP.innerText = msg;
+            actions.innerHTML = `
+                <button onclick="window.closeDialog()" class="dialog-btn btn-secondary">नहीं (No)</button>
+                <button onclick="window.confirmAction()" class="dialog-btn btn-primary">हाँ (Yes)</button>
+            `;
+
+            overlay.style.display = 'flex';
+            lucide.createIcons();
+            setTimeout(() => overlay.classList.add('open'), 10);
+        };
+
+        window.confirmAction = function() {
+            if (confirmCallback) confirmCallback();
+            window.closeDialog();
+        };
+
+        // --- WINDOW FUNCTIONS (Expose to HTML) ---
+        
+        window.setAmount = function(amt, btnElement) {
+            const input = document.getElementById('donorAmount');
+            input.value = amt;
+            document.querySelectorAll('.amt-btn').forEach(b => b.classList.remove('selected'));
+            if(btnElement) {
+                btnElement.classList.add('selected');
+            } else {
+                const matchingBtn = Array.from(document.querySelectorAll('.amt-btn')).find(b => b.innerText.includes(`₹${amt}`));
+                if(matchingBtn) matchingBtn.classList.add('selected');
+            }
+            input.focus();
+        };
+
+        window.processDonation = function() {
+            const name = document.getElementById('donorName').value || "Unknown";
+            const amt = document.getElementById('donorAmount').value;
+
+            if(!amt || amt < 1) {
+                window.showCustomAlert("कृपया कम से कम ₹1 दान करें।", false);
+                return;
+            }
+
+            // Save Attempt to Firebase
+            push(ref(db, 'donations'), {
+                name: name,
+                amount: amt,
+                time: new Date().toLocaleString()
+            });
+
+            const btn = document.querySelector('button[onclick="window.processDonation()"]');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = `<i data-lucide="loader" class="animate-spin w-5 h-5"></i> UPI खोल रहा है...`;
+            lucide.createIcons();
+            
+            setTimeout(() => {
+                window.location.href = `${currentUPI}&am=${amt}`;
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    lucide.createIcons();
+                }, 3000);
+            }, 1000);
+        };
+
+        // --- INFO MODAL LOGIC ---
+        const modalData = {
+            hunger: {
+                img: "https://i.ibb.co/4nP3fS42/img.png",
+                title: "भूख की सच्चाई",
+                desc: "भारत में हर रोज लाखों बच्चे खाली पेट सोते हैं। कूड़े के ढेर से खाना चुनना इनकी मजबूरी है। कुपोषण के कारण कई बच्चे 5 साल की उम्र भी नहीं देख पाते।",
+                call: "आपका ₹20 का दान एक बच्चे को भरपेट गर्म खाना (दाल-चावल) खिला सकता है। क्या आप एक थाली का जिम्मा लेंगे?"
+            },
+            education: {
+                img: "https://i.ibb.co/BmZXnBR/img.png",
+                title: "सड़क पर शिक्षा",
+                desc: "इनके पास स्कूल जाने के लिए न जूते हैं, न फीस। ये बच्चे ट्रैफिक सिग्नल की रोशनी में पढ़ने की कोशिश करते हैं। इन्हें कलम चाहिए, मजदूरी नहीं।",
+                call: "₹50 में हम इन्हें कॉपी, पेंसिल और एक बेसिक स्लेट दे सकते हैं। इन्हें अनपढ़ मत रहने दीजिए।"
+            },
+            struggle: {
+                img: "https://i.ibb.co/TBcS4nq4/img.png",
+                title: "सर्दी और बेबसी",
+                desc: "फुटपाथ पर बिना छत और बिना बिस्तर के सोना कितना मुश्किल है, सोचिए। कड़ाके की ठंड में एक पुरानी बोरी ही इनका सहारा होती है।",
+                call: "आपकी छोटी सी मदद से हम इन्हें पुराने कपड़े या कंबल बाँट सकते हैं। थोड़ी गर्माहट आप भी दे सकते हैं।"
+            }
+        };
+
+        window.openInfoModal = function(type) {
+            const data = modalData[type];
+            document.getElementById('infoImg').src = data.img;
+            document.getElementById('infoTitle').innerText = data.title;
+            document.getElementById('infoDesc').innerText = data.desc;
+            document.getElementById('infoCall').innerText = data.call;
+            
+            const overlay = document.getElementById('infoModal');
+            overlay.style.display = 'flex';
+            setTimeout(() => overlay.classList.add('open'), 10);
+        };
+
+        window.closeInfoModal = function() {
+            const overlay = document.getElementById('infoModal');
+            overlay.classList.remove('open');
+            setTimeout(() => overlay.style.display = 'none', 300);
+        };
+
+        window.scrollToDonateFromModal = function() {
+            window.closeInfoModal();
+            document.getElementById('donate-section').scrollIntoView({ behavior: 'smooth' });
+        };
+
+        // --- ADMIN PANEL LOGIC ---
+        let logoClicks = 0;
+        window.triggerAdmin = function() {
+            logoClicks++;
+            if(logoClicks === 5) {
+                document.getElementById('adminPanel').style.display = 'flex';
+                setTimeout(() => document.getElementById('adminPanel').classList.add('open'), 10);
+                logoClicks = 0;
+            }
+            setTimeout(() => logoClicks = 0, 2000);
+        };
+
+        window.closeAdmin = function() {
+            document.getElementById('adminPanel').classList.remove('open');
+            setTimeout(() => {
+                document.getElementById('adminPanel').style.display = 'none';
+                document.getElementById('adminLogin').style.display = 'block';
+                document.getElementById('adminDashboard').style.display = 'none';
+                document.getElementById('adminPass').value = '';
+            }, 300);
+        };
+
+        window.loginAdmin = function() {
+            const pass = document.getElementById('adminPass').value;
+            if(pass === "NCX@777") {
+                document.getElementById('adminLogin').style.display = 'none';
+                document.getElementById('adminDashboard').style.display = 'block';
+                loadAdminData();
+            } else {
+                window.showCustomAlert("गलत पासवर्ड! (Wrong Password)", false);
+            }
+        };
+
+        function loadAdminData() {
+            onValue(ref(db, 'siteData/visits'), (snap) => {
+                document.getElementById('viewCount').innerText = snap.val() || 0;
+            });
+            
+            document.getElementById('upiInput').value = currentUPI;
+
+            onValue(ref(db, 'donations'), (snap) => {
+                const list = document.getElementById('historyList');
+                list.innerHTML = "";
+                const data = snap.val();
+                if(data) {
+                    const arr = Object.values(data).reverse().slice(0, 50); 
+                    arr.forEach(h => {
+                        list.innerHTML += `
+                            <div class="history-item">
+                                <span class="text-white font-bold">${h.name}</span>
+                                <span class="text-amber-500">₹${h.amount}</span>
+                                <span class="text-gray-500 text-[10px]">${h.time}</span>
+                            </div>
+                        `;
+                    });
+                } else {
+                    list.innerHTML = "<p class='text-gray-500 text-xs p-2'>No data yet.</p>";
+                }
+            });
+        }
+
+        window.resetVisits = function() {
+            window.showCustomConfirm("क्या आप वाकई विजिटर काउंट रिसेट करना चाहते हैं?", () => {
+                set(ref(db, 'siteData/visits'), 0);
+            });
+        };
+
+        window.saveUPI = function() {
+            const newLink = document.getElementById('upiInput').value;
+            if(newLink) {
+                set(ref(db, 'siteData/upiLink'), newLink);
+                window.showCustomAlert("UPI लिंक डेटाबेस में अपडेट हो गया!", true);
+            }
+        };
+
+        // Initialize Icons
+        lucide.createIcons();
+
+        // --- TOASTS ---
+        const donors = [{ n: "एक शुभचिंतक", c: "पुणे", a: "₹1" }, { n: "रिया स.", c: "मुंबई", a: "₹10" }, { n: "अमित", c: "दिल्ली", a: "₹5" }, { n: "विक्रम", c: "इंदौर", a: "₹1" }, { n: "राहुल", c: "ठाणे", a: "₹21" }, { n: "सुरेश", c: "चेन्नई", a: "₹1" }, { n: "अंजलि", c: "जयपुर", a: "₹11" }];
+
+        function showToast() {
+            const container = document.getElementById('toastContainer');
+            const data = donors[Math.floor(Math.random() * donors.length)];
+            const toast = document.createElement('div');
+            toast.className = 'toast glass';
+            toast.innerHTML = `<div class="w-8 h-8 rounded-full bg-amber-600 flex items-center justify-center shrink-0 border border-white/10"><span class="text-white font-bold text-[10px]">₹</span></div><div><p class="text-xs font-bold text-white leading-tight">${data.n} ने दान दिए <span class="text-amber-500">${data.a}</span></p><p class="text-[9px] text-gray-400 mt-0.5">हर मदद कीमती है ❤️</p></div>`;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.add('active'));
+            setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(20px)'; setTimeout(() => toast.remove(), 600); }, 5000);
+        }
+        function scheduleNextToast() { setTimeout(() => { showToast(); scheduleNextToast(); }, Math.floor(Math.random() * 15000) + 15000); }
+        scheduleNextToast();
+    </script>
+</body>
+</html>
