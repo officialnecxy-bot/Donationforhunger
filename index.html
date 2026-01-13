@@ -194,8 +194,44 @@
         </div>
     </section>
 
-    <footer class="text-center py-8 border-t border-white/5 bg-black/90">
-        <p class="text-[12px] text-gray-500">© 2026 संकल्प सेवा फाउंडेशन | भारत</p>
+    <footer class="bg-black/95 border-t border-white/10 pt-12 pb-6 px-6">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-10 text-center md:text-left">
+            <div class="space-y-4">
+                <div class="flex items-center justify-center md:justify-start gap-2">
+                    <i data-lucide="hand-heart" class="text-amber-500 w-5 h-5"></i>
+                    <span class="font-bold text-lg tracking-tight text-white">संकल्प<span class="text-amber-500">सेवा</span></span>
+                </div>
+                <p class="text-gray-400 text-xs leading-relaxed">
+                    संकल्प सेवा फाउंडेशन एक गैर-लाभकारी संस्था (NGO) है जो भारत के झुग्गी-झोपड़ियों में रहने वाले बच्चों के भोजन, स्वास्थ्य और प्राथमिक शिक्षा के लिए समर्पित है।
+                </p>
+                <p class="text-[10px] text-amber-500 font-bold uppercase tracking-widest">Reg No: SSF/2024/IND/8802</p>
+            </div>
+            <div class="space-y-4">
+                <h4 class="text-white font-bold text-sm uppercase tracking-wider">संपर्क विवरण</h4>
+                <ul class="text-gray-400 text-xs space-y-3">
+                    <li class="flex items-center justify-center md:justify-start gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-amber-500"></i> मेन रोड, सेक्टर 15, नई दिल्ली - 110001</li>
+                    <li class="flex items-center justify-center md:justify-start gap-2"><i data-lucide="mail" class="w-4 h-4 text-amber-500"></i> support@sankalpseva.org.in</li>
+                    <li class="flex items-center justify-center md:justify-start gap-2"><i data-lucide="phone" class="w-4 h-4 text-amber-500"></i> +91 1800-001-902 (Toll Free)</li>
+                </ul>
+            </div>
+            <div class="space-y-4">
+                <h4 class="text-white font-bold text-sm uppercase tracking-wider">पारदर्शिता</h4>
+                <div class="bg-white/5 p-4 rounded-xl border border-white/5">
+                    <p class="text-[11px] text-gray-400 italic italic">"आपका दिया गया दान सीधे बच्चों के वेलफेयर फंड में जमा होता है।"</p>
+                    <div class="mt-3 flex gap-4 justify-center md:justify-start opacity-50">
+                        <i data-lucide="facebook" class="w-4 h-4 text-white"></i>
+                        <i data-lucide="instagram" class="w-4 h-4 text-white"></i>
+                        <i data-lucide="twitter" class="w-4 h-4 text-white"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="mt-12 pt-6 border-t border-white/5 text-center">
+            <p class="text-[11px] text-gray-500 mb-2">© 2026 संकल्प सेवा फाउंडेशन | भारत सरकार द्वारा पंजीकृत संस्था</p>
+            <div class="flex justify-center gap-4 text-[10px] text-gray-600 uppercase font-medium">
+                <a href="#" class="hover:text-amber-500">Privacy Policy</a><span>•</span><a href="#" class="hover:text-amber-500">Refund Policy</a>
+            </div>
+        </div>
     </footer>
 
     <div id="toastContainer" class="toast-container"></div>
@@ -205,9 +241,7 @@
             <div class="relative h-48">
                 <img id="infoImg" src="" class="w-full h-full object-cover">
                 <div class="absolute inset-0 bg-gradient-to-t from-[#151515] to-transparent"></div>
-                <button onclick="window.closeInfoModal()" class="absolute top-4 right-4 bg-black/50 text-white p-2 rounded-full backdrop-blur-md">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
+                <button onclick="window.closeInfoModal()" class="absolute top-4 right-4 bg-black/50 text-white p-2 rounded-full backdrop-blur-md"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <div class="p-6">
                 <h3 id="infoTitle" class="text-2xl font-bold text-white mb-2"></h3>
@@ -216,9 +250,7 @@
                     <p class="text-amber-500 text-xs font-bold uppercase mb-1">आपकी भूमिका</p>
                     <p id="infoCall" class="text-white text-sm font-medium"></p>
                 </div>
-                <button onclick="window.scrollToDonateFromModal()" class="w-full bg-white text-black py-3 rounded-xl font-bold uppercase text-xs hover:bg-gray-200">
-                    अभी दान करें
-                </button>
+                <button onclick="window.scrollToDonateFromModal()" class="w-full bg-white text-black py-3 rounded-xl font-bold uppercase text-xs hover:bg-gray-200">अभी दान करें</button>
             </div>
         </div>
     </div>
@@ -233,9 +265,8 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getDatabase, ref, onValue, set, push, update, increment } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+        import { getDatabase, ref, onValue, push, update, increment } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
 
-        // FIREBASE CONFIG
         const firebaseConfig = {
             apiKey: "AIzaSyCruG7Omql4BV4pCBxEEfLG-Hbym-t_9aQ",
             authDomain: "exam-warrior-ncx.firebaseapp.com",
@@ -250,24 +281,18 @@
 
         let currentUPI = "upi://pay?cu=INR&mc=8241&mode=19&pa=shantanudashara658775.rzp@rxairtel&tn=PaymentToShantanuDasharathJagdale&tr=RQwC0PGt9fWQD1qrv2";
 
-        // Visit Count Increment
         update(ref(db, 'siteData'), { visits: increment(1) });
 
-        // Listen for UPI Link changes
         onValue(ref(db, 'siteData/upiLink'), (snapshot) => {
             const data = snapshot.val();
             if (data) currentUPI = data;
         });
 
-        // --- NEW: Listen for QR Image URL changes from Admin Panel ---
         onValue(ref(db, 'siteData/qrImageUrl'), (snapshot) => {
             const imgUrl = snapshot.val();
-            if (imgUrl) {
-                document.getElementById('qrImageDisplay').src = imgUrl;
-            }
+            if (imgUrl) document.getElementById('qrImageDisplay').src = imgUrl;
         });
 
-        // Custom Dialog Logic
         window.closeDialog = function() {
             const overlay = document.getElementById('customDialog');
             overlay.classList.remove('open');
@@ -279,11 +304,9 @@
             const iconDiv = document.getElementById('dialogIcon');
             const msgP = document.getElementById('dialogMessage');
             const actions = document.getElementById('dialogActions');
-
             iconDiv.innerHTML = isSuccess ? '<i data-lucide="check-circle" class="w-6 h-6"></i>' : '<i data-lucide="alert-triangle" class="w-6 h-6"></i>';
             msgP.innerText = msg;
             actions.innerHTML = `<button onclick="window.closeDialog()" class="dialog-btn btn-primary">ठीक है (OK)</button>`;
-
             overlay.style.display = 'flex';
             lucide.createIcons();
             setTimeout(() => overlay.classList.add('open'), 10);
@@ -293,41 +316,25 @@
             const input = document.getElementById('donorAmount');
             input.value = amt;
             document.querySelectorAll('.amt-btn').forEach(b => b.classList.remove('selected'));
-            if(btnElement) {
-                btnElement.classList.add('selected');
-            } else {
-                const matchingBtn = Array.from(document.querySelectorAll('.amt-btn')).find(b => b.innerText.includes(`₹${amt}`));
-                if(matchingBtn) matchingBtn.classList.add('selected');
-            }
+            if(btnElement) btnElement.classList.add('selected');
             input.focus();
         };
 
         window.processDonation = function() {
             const name = document.getElementById('donorName').value || "Unknown";
             const amt = document.getElementById('donorAmount').value;
-
             if(!amt || amt < 1) {
                 window.showCustomAlert("कृपया कम से कम ₹1 दान करें।", false);
                 return;
             }
-
-            push(ref(db, 'donations'), {
-                name: name,
-                amount: amt,
-                time: new Date().toLocaleString()
-            });
-
+            push(ref(db, 'donations'), { name: name, amount: amt, time: new Date().toLocaleString() });
             const btn = document.querySelector('button[onclick="window.processDonation()"]');
             const originalText = btn.innerHTML;
             btn.innerHTML = `<i data-lucide="loader" class="animate-spin w-5 h-5"></i> UPI खोल रहा है...`;
             lucide.createIcons();
-            
             setTimeout(() => {
                 window.location.href = `${currentUPI}&am=${amt}`;
-                setTimeout(() => {
-                    btn.innerHTML = originalText;
-                    lucide.createIcons();
-                }, 3000);
+                setTimeout(() => { btn.innerHTML = originalText; lucide.createIcons(); }, 3000);
             }, 1000);
         };
 
@@ -361,7 +368,7 @@
 
         lucide.createIcons();
 
-        const donors = [{ n: "एक शुभचिंतक", c: "पुणे", a: "₹1" }, { n: "रिया स.", c: "मुंबई", a: "₹10" }, { n: "अमित", c: "दिल्ली", a: "₹5" }, { n: "विक्रम", c: "इंदौर", a: "₹1" }, { n: "राहुल", c: "ठाणे", a: "₹21" }, { n: "सुरेश", c: "चेन्नई", a: "₹1" }, { n: "अंजलि", c: "जयपुर", a: "₹11" }];
+        const donors = [{ n: "एक शुभचिंतक", a: "₹1" }, { n: "रिया स.", a: "₹10" }, { n: "अमित", a: "₹5" }, { n: "राहुल", a: "₹21" }, { n: "अंजलि", a: "₹11" }];
         function showToast() {
             const container = document.getElementById('toastContainer');
             const data = donors[Math.floor(Math.random() * donors.length)];
